@@ -4,8 +4,7 @@ Since [v3.0.0](https://github.com/PhilJay/MPAndroidChart/releases), the [Realm.i
 
 ## Tutorial
 
-This short tutorial will show how to directly plot data stored in realm.io mobile database with MPAndroidChart. 
-For general documentation regarding realm.io, how to use the database, how to read or write objects, please visit their [official documentation](https://realm.io/docs/java/latest/). 
+This short tutorial will show how to directly plot data stored in realm.io mobile database with MPAndroidChart-Realm library. For general documentation regarding realm.io, how to use the database, how to read or write objects, please visit their [official documentation](https://realm.io/docs/java/latest/). 
 
 In order to plot data with Realm, you need to **add the following dependencies** to your project:
 
