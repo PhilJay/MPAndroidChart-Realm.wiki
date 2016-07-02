@@ -24,13 +24,13 @@ public class Score extends RealmObject {
 
     private float totalScore;
 
-    private int scoreNr;
+    private float scoreNr;
 
     private String playerName;
 
     public Score() { } // no arguments constructor required for realm
 
-    public Score(float totalScore, int scoreNr, String playerName) {
+    public Score(float totalScore, float scoreNr, String playerName) {
         this.scoreNr = scoreNr;
         this.playerName = playerName;
         this.totalScore = totalScore;
@@ -52,7 +52,7 @@ Realm realm = Realm.getDefaultInstance();
 
 For detailed information on how to set up your realm instance (with `RealmConfiguration`), please have a look [here](https://realm.io/docs/java/latest/#realms). In this tutorial, we assume our realm database-data looks like this:
 
-| class            | playerName (x-value)      | totalScore (y-value)    |   scoreNr (x-index)    |
+| class            | playerName (x-value)      | totalScore (y-value)    |   scoreNr (x-value)    |
 | :--------------: | ----------------:| --------------:| -------------:|
 | Score        | Peter         | 100         | 0          |
 | Score        | Lisa          | 110         | 1          |
@@ -65,58 +65,74 @@ The code to store the previously mentioned `Score` objects in the local realm-da
 ```java
 realm.beginTransaction();
 
-Score score1 = new Score(100f, 0, "Peter");
+Score score1 = new Score(100f, 0f, "Peter");
 realm.copyToRealm(score1);
-Score score2 = new Score(110f, 1, "Lisa");
+Score score2 = new Score(110f, 1f, "Lisa");
 realm.copyToRealm(score2);
-Score score3 = new Score(130f, 2, "Dennis");
+Score score3 = new Score(130f, 2f, "Dennis");
 realm.copyToRealm(score3);
-Score score4 = new Score(70f, 3, "Luke");
+Score score4 = new Score(70f, 3f, "Luke");
 realm.copyToRealm(score4);
-Score score5 = new Score(80f, 4, "Sarah");
+Score score5 = new Score(80f, 4f, "Sarah");
 realm.copyToRealm(score5);
 
 realm.commitTransaction();
 ```
 
 ### Plotting Realm data
-Now, what we want to do is plot all _totalscore_ and _playername_ values shown above in a `BarChart` directly from realm. _The scoreNr_ will be used as an xIndex. In order to do all that, we need our `realm-object` as well as a `RealmResults` `List` of our data object `Score`.
+Now, what we want to do is plot all data shown above in a `BarChart` directly from realm. _The scoreNr_ will be used as an x-value. In order to do all that, we need our `realm-object` as well as a `RealmResults` `List` of our data object `Score`. As a first step, we need to query the realm data:
 
 ```java
 // get the data from realm (of course more complex queries are possible here)
-RealmResults<Score> results = realm.allObjects(Score.class);
+RealmResults<Score> results = realm.where(Score.class).findAll();
 ```
 
-After the query completed, we need to setup our `RealmBarDataSet`. The constructor (one of the constructors) looks as follows:
+For plotting the names of all players on the `XAxis`, we need to create a `AxisValueFormatter`:
+```java
+  AxisValueFormatter formatter = new AxisValueFormatter() {
+      @Override
+      public String getFormattedValue(float value, AxisBase axis) {
+          return results.get((int) value).getPlayerName();
+      }
+
+      @Override
+      public int getDecimalDigits() { return 0; }
+  };
+```
+What this formatter does is use the "playerName" of the queried data and plot it on the `XAxis` for a given value. In this case, the `float value` parameter provided by the formatter corresponds to the range of x-axis values the chart has (5 in that case, because minimum "scoreNr" is 0, and maximum is 5). As we do not plot any numbers on the `XAxis`, we can return `0` from the `getDecimalDigits()` method.
+
+After the axis-formatter is set up, we need to setup our `RealmBarDataSet`. The constructor (one of the constructors) looks as follows:
 
 ```java
-public RealmBarDataSet(RealmResults<T> results, String yValuesField, String xIndexField) { ...
+public RealmBarDataSet(RealmResults<T> results, String xValuesField, String yValuesField) { ... }
 ```
 
-As the parameter `results` we will provide our `results` list we just queried from realm. The `String` `yValuesField` will be the name of the member variable of the `Score` class that should represent the y-value plotted in the chart. In our case, we want to plot the _totalscore_, so we will provide `"totalScore"` as the parameter. For the `xIndexField` parameter we want to provide the name of the member variable that should be used as an xIndex. In this case, we will provide `"scoreNr"` as a parameter. Please be aware that these parameters are case sensitive. The final `DataSet` should look like this:
+As the parameter `results` we will provide our `results` list we just queried from realm. The `String` `yValuesField` will be the name of the member variable of the `Score` class that should represent the y-value plotted in the chart. In our case, we want to plot the _totalscore_, so we will provide `"totalScore"` as the parameter. For the `xValuesField` parameter we want to provide the name of the member variable that should be used as an x-value. In this case, we will provide `"scoreNr"` as a parameter. Please be aware that these parameters are case sensitive. The final `DataSet` should look like this:
 
 ```java
-RealmBarDataSet<Score> dataSet = new RealmBarDataSet<Score>(results, "totalScore", "scoreNr");
+RealmBarDataSet<Score> dataSet = new RealmBarDataSet<Score>(results, "scoreNr", "totalScore");
 // apply additional styling...
 ```
 
-After creating the `DataSet`, we need to add it to a `RealmBarData` object. The class `RealmBarData` also offers a specific constructor for realm related data that looks like this:
+After creating the `DataSet`, we need to add it to a `BarData` object. The class `BarData` a constructor that looks like this:
 
 ```java
-public RealmBarData(RealmResults<T> results, String xValuesField, List<IBarDataSet> dataSets) { ...
+public BarData(List<IBarDataSet> dataSets) { ... }
 ```
-Again, as the parameter `results` we will provide our `results` list we just queried from realm. The parameter `xValuesField` should be the name of the member variable of the `Score` class that should be used as the x-value (value plotted alongside the x-axis). In our case, we want the name of the player plotted below each score, so we choose `"playerName"` as the parameter. The result should look something like this: 
+All that has to be done now is to add the created `RealmBarDataSet` to the `BarData` object. The result should look something like this: 
 
 ```java
+RealmBarDataSet<Score> dataSet = ...;
+
 ArrayList<IBarDataSet> dataSetList = new ArrayList<IBarDataSet>();
 dataSetList.add(dataSet); // add the dataset
 
 // create a data object with the dataset list
-RealmBarData data = new RealmBarData(results, "playerName", dataSetList);
+BarData data = new BarData(dataSetList);
 // additional data styling...
 ```
 
-Last but not least, we add the `RealmBarData` object to our `BarChart` and refresh it:
+Last but not least, we add the `BarData` object to our `BarChart` and refresh it:
 
 ```java
 // set data
@@ -136,13 +152,13 @@ Potting data with all other chart types works quite similar. An exception are st
 
 Common `Exceptions` & issues:
 
-- `java.lang.IllegalArgumentException: Illegal Argument: Field not found: fieldname`. In case your app is throwing this `Exception` it means that the fieldnames you provided as a parameter for your `RealmDataSet` or `RealmData` object do not match the fieldnames in your data class. Also be aware that these parameters are **case sensitive**.
+- `java.lang.IllegalArgumentException: Illegal Argument: Field not found: fieldname`. In case your app is throwing this `Exception` it means that the fieldnames you provided as a parameter for your `RealmDataSet` object do not match the fieldnames in your data class. Also be aware that these parameters are **case sensitive**.
 
 - Your data does not show up. In case your data does not show up in the chart despite you setup everything correctly, it's often small details you have missed that cause this issue. Don't forget to call `invalidate()` on your chart object to refresh it after setting the data.
 
 - `java.lang.IllegalStateException: Changing Realm data can only be done from inside a transaction`. This `Exception` means that you tried to store data in realm.io database outside of a so called "transaction". You always need to call `realm.beginTransaction()` beforehand and `realm.commitTransaction()` after you store data in realm with methods like `realm.copyToRealm(...)`.
 
-- `java.lang.IllegalArgumentException: Illegal Argument: ColumnType invalid`. This `Exception` means that the data type of a variable in your data class does not correspond with the from the library expected data type. Beware that y-values need to be of type `float`, x-indices of type `int` and x-values of type `String`.
+- `java.lang.IllegalArgumentException: Illegal Argument: ColumnType invalid`. This `Exception` means that the data type of a variable in your data class does not correspond with the from the library expected data type. Beware that x- and y-values need to be of type `float`.
 
 ### Links
  - Code related to this wiki entry: [RealmWikiExample](https://github.com/PhilJay/MPAndroidChart/blob/master/MPChartExample/src/com/xxmassdeveloper/mpchartexample/realm/RealmWikiExample.java)
