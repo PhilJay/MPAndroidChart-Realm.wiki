@@ -159,6 +159,8 @@ Common `Exceptions` & issues:
 
 - `java.lang.IllegalArgumentException: Illegal Argument: ColumnType invalid`. This `Exception` means that the data type of a variable in your data class does not correspond with the from the library expected data type. Beware that x- and y-values need to be of type `float`.
 
+- `java.lang.IllegalArgumentException: "Classname" is not part of the schema for this Realm`. This `Exception` can be thrown for various reasons. Most often, it is related to changes to the data model where a class that is already stored in realm database was modified (in terms of it's member variables) and therefore causes problems when storing. This issue can also be related to corrupted cache, where the application is still using and old version of realm whilst a new version was added as a dependency. Cleaning the project & the gradle cache can help in that case.
+
 ### Links
  - Code related to this wiki entry: [RealmWikiExample](https://github.com/PhilJay/MPAndroidChart/blob/master/MPChartExample/src/com/xxmassdeveloper/mpchartexample/realm/RealmWikiExample.java)
  - [All realm related example code](https://github.com/PhilJay/MPAndroidChart/tree/master/MPChartExample/src/com/xxmassdeveloper/mpchartexample/realm)
