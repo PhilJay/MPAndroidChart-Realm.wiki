@@ -16,7 +16,7 @@ The gradle dependency to `Realm.io` is only required if you want to use the real
 The actual tutorial scenario looks as follows:
 
 ### Data Class
-We have a data class `Score`, extending `RealmObject` (required) which stores the _totalscore_ of an imaginary game as well as a _scoreNr_ that will represent a simple incrementing counter and a _playername_.
+We have a data class `Score`, extending `RealmObject` (required) which stores the _totalscore_ of an imaginary game as well as a _scoreNr_ that will represent a simple incrementing counter and a _playername_. We want to plot all data stored in Realm represented by a `Score` object.
 
 ```java
 public class Score extends RealmObject {
