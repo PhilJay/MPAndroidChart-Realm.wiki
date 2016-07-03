@@ -9,6 +9,7 @@ This short tutorial will show how to directly plot data stored in realm.io mobil
 In order to plot data with Realm, you need to **add the following dependencies** to your project:
 
  - [MPAndroidChart-Realm gradle dependency](https://github.com/PhilJay/MPAndroidChart-Realm#getting-started)
+   (this also includes the latest MPAndroidChart release)
  - [Realm.io gradle dependency](https://realm.io/docs/java/latest/#getting-started)
 
 The gradle dependency to `Realm.io` is only required if you want to use the realm specific features of this library. If only basic chart features are used that do not require interaction with realm database, the dependency is not needed.
