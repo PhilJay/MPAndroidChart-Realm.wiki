@@ -161,6 +161,8 @@ Common `Exceptions` & issues:
 
 - `java.lang.IllegalArgumentException: "Classname" is not part of the schema for this Realm`. This `Exception` can be thrown for various reasons. Most often, it is related to changes to the data model where a class that is already stored in realm database was modified (in terms of it's member variables) and therefore causes problems when storing. This issue can also be related to corrupted cache, where the application is still using and old version of realm whilst a new version was added as a dependency. Cleaning the project & the gradle cache can help in that case.
 
+If you are experiencing an issue not mentioned above or are still having problems, please refer to the [help section](https://realm.io/docs/java/latest/#getting-help) of Realm mobile database.
+
 ### Links
  - Code related to this wiki entry: [RealmWikiExample](https://github.com/PhilJay/MPAndroidChart/blob/master/MPChartExample/src/com/xxmassdeveloper/mpchartexample/realm/RealmWikiExample.java)
  - [All realm related example code](https://github.com/PhilJay/MPAndroidChart/tree/master/MPChartExample/src/com/xxmassdeveloper/mpchartexample/realm)
