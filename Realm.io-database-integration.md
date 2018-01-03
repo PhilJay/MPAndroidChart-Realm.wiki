@@ -87,9 +87,9 @@ Now, what we want to do is plot all data shown above in a `BarChart` directly fr
 RealmResults<Score> results = realm.where(Score.class).findAll();
 ```
 
-For plotting the names of all players on the `XAxis`, we need to create a `AxisValueFormatter`:
+For plotting the names of all players on the `XAxis`, we need to create an instance of `IAxisValueFormatter `:
 ```java
-  AxisValueFormatter formatter = new AxisValueFormatter() {
+  IAxisValueFormatter formatter = new IAxisValueFormatter () {
       @Override
       public String getFormattedValue(float value, AxisBase axis) {
           return results.get((int) value).getPlayerName();
